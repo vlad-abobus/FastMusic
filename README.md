@@ -197,4 +197,3 @@ buildozer -v android debug
 
 ## Лицензия МИТ
 
-License.md
