@@ -194,7 +194,4 @@ storage (`app_storage_path()`), not in the project folder.
 - Downloaded tracks and the database are not committed — they are listed in `.gitignore`.
 - For the desktop app, the Deezer token lives only in `desktop/.env` (ignored by Git).
 
-## License
-
-No license is specified in this repository. If you plan to distribute the project
-publicly, add a `LICENSE` file with a suitable license.
+## License MIT
