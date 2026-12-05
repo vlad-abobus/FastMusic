@@ -67,7 +67,7 @@ each platform can be built and packaged independently without a shared package.
 
 ### Requirements
 
-- Python 3.10+
+- Python 3.10+ (tested with 3.10.11)
 - Windows 10/11
 - **ffmpeg** — required for MP3 downloads and radio playback
 
@@ -120,15 +120,22 @@ Then set `DEEZER_TOKEN` in `desktop/.env`. You can get a token at
 
 ### Build the `.exe`
 
+The release build is windowed (no console) and bundles `ffmpeg.exe` when it is placed
+next to `FastMusic.spec`.
+
 ```powershell
-pip install pyinstaller
 cd desktop
+pip install -r requirements.txt pyinstaller
 pyinstaller FastMusic.spec
 ```
 
-The executable is written to `desktop/dist/FastMusic.exe`. If `ffmpeg.exe` is placed
-next to `FastMusic.spec`, it is bundled into the build. To hide the console window,
-change `console=True` to `console=False` in `FastMusic.spec`.
+The executable is written to `desktop/dist/FastMusic.exe`. The current build is about
+120 MB because `ffmpeg.exe` is packed inside. For a debug build with a console, change
+`console=False` to `console=True` in `FastMusic.spec`.
+
+Internet radio requires `ffplay.exe` (part of the ffmpeg distribution). It is not packed
+into the `.exe`: install ffmpeg into `PATH` or place `ffplay.exe` next to
+`FastMusic.exe`.
 
 ## Android app
 
@@ -194,4 +201,6 @@ storage (`app_storage_path()`), not in the project folder.
 - Downloaded tracks and the database are not committed — they are listed in `.gitignore`.
 - For the desktop app, the Deezer token lives only in `desktop/.env` (ignored by Git).
 
-## License MIT
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.

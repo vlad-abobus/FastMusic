@@ -67,7 +67,7 @@ FastMusic — музыкальный плеер с поиском треков �
 
 ### Требования
 
-- Python 3.10+
+- Python 3.10+ (проверено на 3.10.11)
 - Windows 10/11
 - **ffmpeg** — нужен для скачивания треков в MP3 и воспроизведения радио
 
@@ -119,15 +119,22 @@ copy desktop\.env.example desktop\.env
 
 ### Сборка `.exe`
 
+Релизная сборка собирается в оконном режиме (без консоли) и включает `ffmpeg.exe`,
+если он лежит рядом с `FastMusic.spec`.
+
 ```powershell
-pip install pyinstaller
 cd desktop
+pip install -r requirements.txt pyinstaller
 pyinstaller FastMusic.spec
 ```
 
-Готовый файл появится в `desktop/dist/FastMusic.exe`. Если рядом с `FastMusic.spec`
-лежит `ffmpeg.exe`, он будет включён в сборку. Консольное окно можно отключить,
-заменив в `FastMusic.spec` строку `console=True` на `console=False`.
+Готовый файл появится в `desktop/dist/FastMusic.exe`. В текущей сборке он занимает
+около 120 МБ, потому что внутри упакован `ffmpeg.exe`. Для отладочной сборки с
+консолью замените в `FastMusic.spec` строку `console=False` на `console=True`.
+
+Для интернет-радио нужен `ffplay.exe` (входит в дистрибутив ffmpeg). В `.exe` он не
+упаковывается: установите ffmpeg в `PATH` или положите `ffplay.exe` рядом с
+`FastMusic.exe`.
 
 ## Android-приложение
 
@@ -195,5 +202,7 @@ buildozer -v android debug
 - Для настольной версии токен Deezer хранится только в `desktop/.env`
   (файл исключён из Git).
 
-## Лицензия МИТ
+## Лицензия
+
+Проект распространяется под лицензией MIT. Подробности — в файле [LICENSE](LICENSE).
 
