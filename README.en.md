@@ -139,7 +139,7 @@ into the `.exe`: install ffmpeg into `PATH` or place `ffplay.exe` next to
 
 ## Android app
 
-The app is built with Kivy / KivyMD. The mobile UI is currently in Ukrainian. The audio
+The app is built with Kivy / KivyMD. The mobile UI is in Russian. The audio
 backend is selected automatically: `ffpyplayer` → `pygame` → `Kivy SoundLoader`; on
 Android the built-in Kivy backend is used.
 

@@ -133,7 +133,7 @@ class Row(BoxLayout):
         )
         self.add_widget(img)
 
-        # Розділення тексту треку на Назву та Виконавця для красивого дворівневого вигляду
+        # Разделение текста трека на название и исполнителя для красивого двухуровневого вида
         if " — " in text:
             parts = text.split(" — ", 1)
             artist_part, title_part = parts[0], parts[1]
@@ -182,7 +182,7 @@ class Row(BoxLayout):
 
     def on_touch_down(self, touch):
         if self.collide_point(*touch.pos):
-            # Контекстне меню на праву кнопку миші
+            # Контекстное меню на правую кнопку мыши
             if getattr(touch, "button", None) in ("right", "secondary"):
                 Clock.schedule_once(lambda dt: self._open_menu(), 0)
                 return True
@@ -243,7 +243,7 @@ class FastMusicApp(MDApp):
         self._current_view = None
         self._artist_id = None
         self._artist_name = ""
-        self.search_mode = "Усі"
+        self.search_mode = "Все"
         self._lib_cache = {}
         self._dl_rows = {}
         self._fill_events = {}
@@ -268,7 +268,7 @@ class FastMusicApp(MDApp):
     def on_start(self):
         _crash_log("on_start() called")
         try:
-            log.info("Запуск FastMusic Kivy (Українська версія)")
+            log.info("Запуск FastMusic Kivy (Русская версия)")
             logic.init_db()
             _crash_log("init_db() OK")
         except Exception as e:
@@ -280,9 +280,9 @@ class FastMusicApp(MDApp):
             try:
                 self.audio.set_volume(self.volume_value)
             except Exception as e:
-                log.warning("Не вдалося застосувати гучність: %s", e)
+                log.warning("Не удалось применить громкость: %s", e)
         else:
-            self._snack("Аудіо недоступне на цьому пристрої")
+            self._snack("Аудио недоступно на этом устройстве")
 
         self._build_search_modes()
         _crash_log("on_start() binding widgets...")
@@ -330,7 +330,7 @@ class FastMusicApp(MDApp):
         except Exception as e:
             _crash_log(f"show_charts FAILED: {e}\n{traceback.format_exc()}")
             raise
-        log.info("FastMusic готовий до роботи")
+        log.info("FastMusic готов к работе")
 
     # ─────────── NAVIGATION ───────────
 
@@ -350,7 +350,7 @@ class FastMusicApp(MDApp):
         i = self.root.ids
         return i[f"{view}_spin"], i[f"{view}_load"]
 
-    def _show_loading(self, view, text="Завантаження"):
+    def _show_loading(self, view, text="Загрузка"):
         spin, lbl = self._load_ids(view)
         spin.opacity = 1
         spin.active = True
@@ -375,7 +375,7 @@ class FastMusicApp(MDApp):
             ev.cancel()
 
     def _snack(self, msg):
-        log.info("Сповіщення: %s", msg)
+        log.info("Уведомление: %s", msg)
         if HAS_SNACKBAR:
             try:
                 Snackbar(text=msg).open()
@@ -387,7 +387,7 @@ class FastMusicApp(MDApp):
     def _build_search_modes(self):
         box = self.root.ids.search_modes
         box.clear_widgets()
-        for mode in ("Усі", "Треки", "Альбоми", "Виконавці"):
+        for mode in ("Все", "Треки", "Альбомы", "Исполнители"):
             is_sel = (mode == self.search_mode)
             btn = MDFlatButton(
                 text=mode, font_size="12sp",
@@ -400,7 +400,7 @@ class FastMusicApp(MDApp):
 
     def set_search_mode(self, mode):
         self.search_mode = mode
-        log.info("Режим пошуку: %s", mode)
+        log.info("Режим поиска: %s", mode)
         box = self.root.ids.search_modes
         for w in box.children:
             is_sel = (w.text == mode)
@@ -417,7 +417,7 @@ class FastMusicApp(MDApp):
 
     def set_search_mode(self, mode):
         self.search_mode = mode
-        log.info("Режим пошуку: %s", mode)
+        log.info("Режим поиска: %s", mode)
         box = self.root.ids.search_modes
         for w in box.children:
             w.text_color = COL_ACCENT if w.text == mode else COL_GRAY
@@ -425,29 +425,29 @@ class FastMusicApp(MDApp):
     # ─────────── PAGES ───────────
 
     def show_charts(self, *_a):
-        log.info("Користувач: відкрити чарти")
+        log.info("Пользователь: открыть чарты")
         self._current_view = "charts"
-        self._show_loading("charts", "Завантажуємо чарти")
+        self._show_loading("charts", "Загружаем чарты")
         threading.Thread(target=self._fetch_charts, daemon=True).start()
 
     def show_library(self, *_a):
-        log.info("Користувач: відкрити бібліотеку")
+        log.info("Пользователь: открыть библиотеку")
         self._current_view = "library"
-        self._show_loading("library", "Завантажуємо бібліотеку")
+        self._show_loading("library", "Загружаем библиотеку")
         threading.Thread(target=self._fetch_library, daemon=True).start()
 
     def show_artist(self, artist_id, artist_name):
-        log.info("Користувач: відкрити виконавця id=%d '%s'", artist_id, artist_name)
+        log.info("Пользователь: открыть исполнителя id=%d '%s'", artist_id, artist_name)
         self._artist_id = artist_id
         self._artist_name = artist_name or ""
         self.root.ids.artist_bar.title = self._artist_name
         self.root.current = "artist"
-        self._show_loading("artist", f"Завантажуємо {self._artist_name}")
+        self._show_loading("artist", f"Загружаем {self._artist_name}")
         threading.Thread(target=self._fetch_artist_top, daemon=True).start()
 
     def show_artist_by_name(self, artist_name):
-        log.info("Пошук виконавця за назвою з бібліотеки: '%s'", artist_name)
-        self._show_loading("library", f"Завантажуємо {artist_name}")
+        log.info("Поиск исполнителя по имени из библиотеки: '%s'", artist_name)
+        self._show_loading("library", f"Загружаем {artist_name}")
 
         def worker():
             try:
@@ -457,17 +457,17 @@ class FastMusicApp(MDApp):
                     aname = artists[0]["name"]
                     Clock.schedule_once(lambda dt: self.show_artist(aid, aname))
                 else:
-                    # Резервний варіант: шукаємо треки виконавця через загальний пошук
+                    # Резервный вариант: ищем треки исполнителя через общий поиск
                     tracks = logic.search_deezer(artist_name)
                     if tracks and len(tracks) > 0 and "artist" in tracks[0]:
                         aid = tracks[0]["artist"]["id"]
                         aname = tracks[0]["artist"]["name"]
                         Clock.schedule_once(lambda dt: self.show_artist(aid, aname))
                     else:
-                        Clock.schedule_once(lambda dt: self._snack(f"Виконавця '{artist_name}' не знайдено"))
+                        Clock.schedule_once(lambda dt: self._snack(f"Исполнитель '{artist_name}' не найден"))
             except Exception as e:
-                log.error("Помилка пошуку виконавця: %s", e)
-                Clock.schedule_once(lambda dt: self._snack("Не вдалося завантажити виконавця"))
+                log.error("Ошибка поиска исполнителя: %s", e)
+                Clock.schedule_once(lambda dt: self._snack("Не удалось загрузить исполнителя"))
             finally:
                 Clock.schedule_once(lambda dt: self._hide_loading("library"))
 
@@ -476,20 +476,20 @@ class FastMusicApp(MDApp):
     def show_related(self, *_a):
         if not self._artist_id:
             return
-        log.info("Користувач: схожі на id=%d '%s'", self._artist_id, self._artist_name)
-        self._show_loading("artist", f"Завантажуємо схожих на {self._artist_name}")
+        log.info("Пользователь: похожие на id=%d '%s'", self._artist_id, self._artist_name)
+        self._show_loading("artist", f"Загружаем похожих на {self._artist_name}")
         threading.Thread(target=self._fetch_related, daemon=True).start()
 
     def search(self, *_a):
         q = self.root.ids.search_field.text.strip()
         if not q:
-            log.debug("Пошук: порожній запит")
+            log.debug("Поиск: пустой запрос")
             return
         mode = self.search_mode
-        log.info("Пошук: '%s' тип='%s'", q, mode)
+        log.info("Поиск: '%s' тип='%s'", q, mode)
         self._current_view = "search"
         self.root.ids.nav.switch_tab("search")
-        self._show_loading("search", "Пошук")
+        self._show_loading("search", "Поиск")
         threading.Thread(target=self._fetch_search, args=(q, mode), daemon=True).start()
 
     # ─────────── FETCH (thread) ───────────
@@ -498,42 +498,42 @@ class FastMusicApp(MDApp):
         try:
             self._lib_cache = logic.load_all_library()
         except Exception as e:
-            log.warning("Не вдалося завантажити кеш бібліотеки: %s", e)
+            log.warning("Не удалось загрузить кеш библиотеки: %s", e)
             self._lib_cache = {}
 
     def _fetch_search(self, query, mode):
-        log.info("Пошук: '%s' режим='%s'", query, mode)
-        if mode == "Альбоми":
+        log.info("Поиск: '%s' режим='%s'", query, mode)
+        if mode == "Альбомы":
             items = logic.search_albums(query)
-        elif mode == "Виконавці":
+        elif mode == "Исполнители":
             items = logic.search_artists(query)
         else:
             items = logic.search_deezer(query)
-        log.info("Пошук: отримано %d результатів", len(items))
+        log.info("Поиск: получено %d результатов", len(items))
         self._refresh_lib_cache()
         Clock.schedule_once(lambda dt: self._render_search(items))
 
     def _fetch_charts(self):
         tracks = logic.get_charts()
-        log.info("Чарти: отримано %d треків", len(tracks))
+        log.info("Чарты: получено %d треков", len(tracks))
         self._refresh_lib_cache()
         Clock.schedule_once(lambda dt: self._render_charts(tracks))
 
     def _fetch_artist_top(self):
         tracks = logic.get_artist_top(self._artist_id)
-        log.info("Топ треків: отримано %d треків", len(tracks))
+        log.info("Топ треков: получено %d треков", len(tracks))
         self._refresh_lib_cache()
         aid, aname = self._artist_id, self._artist_name
         Clock.schedule_once(lambda dt: self._render_artist_top(tracks, aname, aid))
 
     def _fetch_related(self):
         artists = logic.get_related_artists(self._artist_id)
-        log.info("Схожі: отримано %d виконавців", len(artists))
+        log.info("Похожие: получено %d исполнителей", len(artists))
         Clock.schedule_once(lambda dt: self._render_related(artists))
 
     def _fetch_library(self):
         tracks = logic.get_library()
-        log.info("Бібліотека: %d треків", len(tracks))
+        log.info("Библиотека: %d треков", len(tracks))
         Clock.schedule_once(lambda dt: self._render_library(tracks))
 
     # ─────────── FILL HELPER (batched render) ───────────
@@ -555,7 +555,7 @@ class FastMusicApp(MDApp):
                 try:
                     lst.add_widget(maker())
                 except Exception as e:
-                    log.error("Помилка рендеру рядка: %s", e, exc_info=True)
+                    log.error("Ошибка рендера строки: %s", e, exc_info=True)
             state["i"] = end
             if end < len(makers):
                 self._fill_events[list_id] = Clock.schedule_once(step, 0.015)
@@ -588,27 +588,27 @@ class FastMusicApp(MDApp):
             play_cb = None
 
         if play_cb:
-            actions.append(("play", play_cb, "Прев'ю"))
+            actions.append(("play", play_cb, "Превью"))
         actions.append(("download", lambda *a, ar=artist_name, t=title, img=art_url:
-                        self.start_download(ar, t, img), "Завантажити"))
+                        self.start_download(ar, t, img), "Скачать"))
         actions.append(("information-outline", lambda *a, aid=artist_id, an=artist_name:
-                        self.show_artist(aid, an), "Виконавець"))
+                        self.show_artist(aid, an), "Исполнитель"))
 
         menu_items = [
-            ("▶ Прев'ю 30 с" if preview_url else "▶ Повна версія",
+            ("▶ Превью 30 с" if preview_url else "▶ Полная версия",
              (lambda *a, u=preview_url, t=title, ar=artist_name, img=art_url:
               self.play_preview(u, t, ar, img)) if preview_url else
              (lambda *a, ar=artist_name, t=title, img=art_url:
               self.play_full(ar, t, img))),
         ]
         if lib_path:
-            menu_items.append(("▶ З бібліотеки",
+            menu_items.append(("▶ Из библиотеки",
                                lambda *a, p=lib_path, n=f"{artist_name} — {title}", img=art_url:
                                self.play_music(p, n, img)))
-        menu_items.append(("⬇ Завантажити",
+        menu_items.append(("⬇ Скачать",
                            lambda *a, ar=artist_name, t=title, img=art_url:
                            self.start_download(ar, t, img)))
-        menu_items.append(("ℹ Виконавець",
+        menu_items.append(("ℹ Исполнитель",
                            lambda *a, aid=artist_id, an=artist_name:
                            self.show_artist(aid, an)))
 
@@ -627,10 +627,10 @@ class FastMusicApp(MDApp):
 
     def _artist_row(self, a, idx=0):
         fans = a.get("nb_fans") or 0
-        text = f"{a['name']} — {fans:,} шанувальників".replace(",", " ")
+        text = f"{a['name']} — {fans:,} поклонников".replace(",", " ")
         actions = [("account-music-outline", lambda *a, aid=a["id"], an=a["name"]:
                     self.show_artist(aid, an), "Топ")]
-        menu_items = [("ℹ Топ треків", lambda *a, aid=a["id"], an=a["name"]:
+        menu_items = [("ℹ Топ треков", lambda *a, aid=a["id"], an=a["name"]:
                        self.show_artist(aid, an))]
         return Row(text=text, art_url=a.get("picture_medium") or "",
                    actions=actions, alt=bool(idx % 2), menu_items=menu_items)
@@ -638,7 +638,7 @@ class FastMusicApp(MDApp):
     # ─────────── RENDER ───────────
 
     def _render_search(self, items):
-        log.info("Рендер результатів: %d елементів", len(items))
+        log.info("Рендер результатов: %d элементов", len(items))
         makers = []
         for idx, item in enumerate(items):
             t = item.get("_type")
@@ -649,30 +649,30 @@ class FastMusicApp(MDApp):
             else:
                 makers.append(lambda it=item, i=idx: self._track_row(it, i))
         self._fill("search_list", makers)
-        log.info("Рендер результатів завершено")
+        log.info("Рендер результатов завершён")
 
     def _render_charts(self, tracks):
-        log.info("Рендер чартів: %d треків", len(tracks))
+        log.info("Рендер чартов: %d треков", len(tracks))
         makers = [lambda tr=track, i=idx: self._track_row(tr, i, numbered=True)
                   for idx, track in enumerate(tracks)]
         self._fill("charts_list", makers)
-        log.info("Рендер чартів завершено")
+        log.info("Рендер чартов завершён")
 
     def _render_artist_top(self, tracks, artist_name, artist_id):
-        log.info("Рендер треків виконавця '%s': %d треків", artist_name, len(tracks))
+        log.info("Рендер треков исполнителя '%s': %d треков", artist_name, len(tracks))
         makers = [lambda tr=t, i=idx: self._track_row(tr, i)
                   for idx, t in enumerate(tracks)]
         self._fill("artist_list", makers)
-        log.info("Рендер треків виконавця завершено")
+        log.info("Рендер треков исполнителя завершён")
 
     def _render_related(self, artists):
-        log.info("Рендер схожих: %d виконавців", len(artists))
+        log.info("Рендер похожих: %d исполнителей", len(artists))
         makers = [lambda a=a, i=idx: self._artist_row(a, i)
                   for idx, a in enumerate(artists)]
         self._fill("artist_list", makers)
 
     def _render_library(self, tracks):
-        log.info("Рендер бібліотеки: %d треків", len(tracks))
+        log.info("Рендер библиотеки: %d треков", len(tracks))
         makers = []
         for idx, t in enumerate(tracks):
             tid, title, artist, art, fpath = t[:5]
@@ -681,14 +681,14 @@ class FastMusicApp(MDApp):
                 play_cb = (lambda *a, p=fpath, n=f"{artist} — {title}", img=art:
                            self.play_music(p, n, img))
                 actions = [
-                    ("play", play_cb, "Слухати"),
-                    ("information-outline", lambda *a, an=artist: self.show_artist_by_name(an), "Виконавець"),
-                    ("delete-outline", lambda *a, t_id=tid: self.delete_track(t_id), "Видалити"),
+                    ("play", play_cb, "Слушать"),
+                    ("information-outline", lambda *a, an=artist: self.show_artist_by_name(an), "Исполнитель"),
+                    ("delete-outline", lambda *a, t_id=tid: self.delete_track(t_id), "Удалить"),
                 ]
                 menu_items = [
-                    ("▶ Відтворити", play_cb),
-                    ("ℹ Про виконавця", lambda *a, an=artist: self.show_artist_by_name(an)),
-                    ("🗑 Видалити трек", lambda *a, t_id=tid: self.delete_track(t_id)),
+                    ("▶ Воспроизвести", play_cb),
+                    ("ℹ Об исполнителе", lambda *a, an=artist: self.show_artist_by_name(an)),
+                    ("🗑 Удалить трек", lambda *a, t_id=tid: self.delete_track(t_id)),
                 ]
                 return Row(text=f"{artist} — {title}", art_url=art or "",
                            actions=actions, badge="MP3", alt=bool(idx % 2),
@@ -696,10 +696,10 @@ class FastMusicApp(MDApp):
             makers.append(make)
 
         self._fill("library_list", makers)
-        log.info("Рендер бібліотеки завершено")
+        log.info("Рендер библиотеки завершён")
 
     def delete_track(self, track_id):
-        log.info("Видалення треку id=%s", track_id)
+        log.info("Удаление трека id=%s", track_id)
         logic.delete_from_db(track_id)
         self.show_library()
 
@@ -722,11 +722,11 @@ class FastMusicApp(MDApp):
             btn.icon = "play"
 
     def play_preview(self, url, title, artist, art_url):
-        log.info("Відтворення прев'ю: '%s — %s'", artist, title)
+        log.info("Воспроизведение превью: '%s — %s'", artist, title)
         if not self.audio:
-            self._snack("Аудіо недоступне")
+            self._snack("Аудио недоступно")
             return
-        self._set_meta("Завантаження прев'ю…")
+        self._set_meta("Загрузка превью…")
 
         def worker():
             path = logic.download_preview(url)
@@ -736,44 +736,44 @@ class FastMusicApp(MDApp):
 
     def _after_preview(self, path, url, title, artist, art_url):
         if not path:
-            log.error("Preview: файл не завантажено")
-            self._set_meta("❌ Прев'ю недоступне", clear_after=3.0)
+            log.error("Preview: файл не загружен")
+            self._set_meta("❌ Превью недоступно", clear_after=3.0)
             return
         self.current_duration = 30.0
         self.current_path = path
         self.current_name = f"{artist} — {title}"
         self.current_art_url = art_url
         if not self.audio.load(path):
-            self._set_meta("❌ Помилка аудіо", clear_after=3.0)
+            self._set_meta("❌ Ошибка аудио", clear_after=3.0)
             return
         self.audio.play()
         self.root.ids.player_title.text = self.current_name
         self.root.ids.player_art.source = art_url or ""
-        self._set_meta("Прев'ю 30 с")
+        self._set_meta("Превью 30 с")
         self.seek_base = 0.0
         self.root.ids.seek.value = 0
         self._is_playing = True
         self._is_paused = False
         self._update_play_pause_btn()
-        log.info("Прев'ю лунає: '%s'", path)
+        log.info("Превью играет: '%s'", path)
 
     def play_full(self, artist, title, art_url):
-        log.info("Повне відтворення: '%s — %s'", artist, title)
-        self._set_meta("Завантаження треку…")
+        log.info("Полное воспроизведение: '%s — %s'", artist, title)
+        self._set_meta("Загрузка трека…")
 
         def worker():
             path = logic.download_track(artist, title, art_url)
             if path:
                 Clock.schedule_once(lambda dt: self._start_playback(path, f"{artist} — {title}", art_url))
             else:
-                Clock.schedule_once(lambda dt: self._set_meta("❌ Не вдалося завантажити трек", clear_after=3.0))
+                Clock.schedule_once(lambda dt: self._set_meta("❌ Не удалось скачать трек", clear_after=3.0))
 
         threading.Thread(target=worker, daemon=True).start()
 
     def _start_playback(self, path, name, art_url):
-        log.info("Старт відтворення: '%s'", name)
+        log.info("Старт воспроизведения: '%s'", name)
         if not self.audio:
-            self._snack("Аудіо недоступне")
+            self._snack("Аудио недоступно")
             return
         self.current_path = path
         self.current_name = name
@@ -784,16 +784,16 @@ class FastMusicApp(MDApp):
             try:
                 self.current_duration = MutagenFile(path).info.length
             except Exception as e:
-                log.warning("Не вдалося прочитати тривалість: %s", e)
+                log.warning("Не удалось прочитать длительность: %s", e)
         if not self.current_duration:
             try:
                 self.current_duration = self.audio.length_of(path)
             except Exception:
                 pass
-        log.info("Тривалість треку: %.1f сек", self.current_duration)
+        log.info("Длительность трека: %.1f сек", self.current_duration)
 
         if not self.audio.load(path):
-            self._set_meta("❌ Помилка аудіо", clear_after=3.0)
+            self._set_meta("❌ Ошибка аудио", clear_after=3.0)
             return
         self.audio.play()
 
@@ -805,13 +805,13 @@ class FastMusicApp(MDApp):
         self._is_playing = True
         self._is_paused = False
         self._update_play_pause_btn()
-        log.info("Відтворення розпочато: '%s'", name)
+        log.info("Воспроизведение начато: '%s'", name)
 
     def play_music(self, path, name, art_url=None):
-        log.info("Відтворення файлу: '%s'", name)
+        log.info("Воспроизведение файла: '%s'", name)
         if not os.path.exists(path):
-            log.error("Файл не знайдено: %s", path)
-            self._snack("Файл не знайдено")
+            log.error("Файл не найден: %s", path)
+            self._snack("Файл не найден")
             return
         self._start_playback(path, name, art_url)
 
@@ -828,7 +828,7 @@ class FastMusicApp(MDApp):
     # ─────────── SCRUBBER / SEEKBAR FIX ───────────
 
     def _get_current_pos(self):
-        """Отримує точну поточну позицію треку, враховуючи особливості різних брушіїв (ffpyplayer vs pygame)"""
+        """Получает точную текущую позицию трека с учётом особенностей разных движков (ffpyplayer vs pygame)"""
         if not self.audio:
             return 0.0
         try:
@@ -836,10 +836,10 @@ class FastMusicApp(MDApp):
         except Exception:
             raw_pos = 0.0
 
-        # Якщо брушій повертає абсолютну позицію (як ffpyplayer), raw_pos буде близьким до seek_base
+        # Если движок возвращает абсолютную позицию (как ffpyplayer), raw_pos будет близким к seek_base
         if self.seek_base > 1.0 and raw_pos >= (self.seek_base - 1.0):
             return raw_pos
-        # Якщо брушій повертає відносний час від початку програвання (як pygame)
+        # Если движок возвращает относительное время от начала воспроизведения (как pygame)
         return self.seek_base + raw_pos
 
     def _on_seek_touch_down(self, instance, touch):
@@ -877,9 +877,9 @@ class FastMusicApp(MDApp):
             self.seek_base = pos
             if was_paused:
                 self.audio.pause()
-            log.info("Перемотування успішне: %.1f%% -> %.1f сек", pct * 100, pos)
+            log.info("Перемотка успешна: %.1f%% -> %.1f сек", pct * 100, pos)
         except Exception as e:
-            log.warning("Помилка seek: %s", e)
+            log.warning("Ошибка seek: %s", e)
 
     def _set_volume(self, v):
         v = max(0.0, min(1.0, float(v)))
@@ -894,7 +894,7 @@ class FastMusicApp(MDApp):
             self.root.ids.vol_btn.icon = "volume-off" if muted else "volume-high"
         except Exception:
             pass
-        log.debug("Гучність: %.2f", v)
+        log.debug("Громкость: %.2f", v)
 
     def toggle_mute(self, *_a):
         if getattr(self, "_muted", False) or self.volume_value <= 0.001:
@@ -964,7 +964,7 @@ class FastMusicApp(MDApp):
     # ─────────── DOWNLOADS ───────────
 
     def start_download(self, artist, title, img_url):
-        log.info("Запуск завантаження: '%s — %s'", artist, title)
+        log.info("Запуск загрузки: '%s — %s'", artist, title)
         key = (artist, title)
         if key in self._dl_rows:
             return
@@ -993,7 +993,7 @@ class FastMusicApp(MDApp):
                          daemon=True).start()
 
     def do_download(self, artist, title, img_url, key):
-        log.info("Завантаження: '%s — %s'", artist, title)
+        log.info("Загрузка: '%s — %s'", artist, title)
         file_path = logic.download_track(artist, title, img_url)
         if file_path:
             logic.save_to_db(title, artist, img_url, file_path)
@@ -1003,9 +1003,9 @@ class FastMusicApp(MDApp):
                     self.root.ids.nav.current == "library":
                 Clock.schedule_once(lambda dt: self.show_library(), 0.5)
         else:
-            Clock.schedule_once(lambda dt: self._set_dl_status(key, "❌", "Помилка"))
-            Clock.schedule_once(lambda dt: self._snack(f"Не вдалося завантажити: {title}"))
-            log.error("Не вдалося завантажити '%s — %s'", artist, title)
+            Clock.schedule_once(lambda dt: self._set_dl_status(key, "❌", "Ошибка"))
+            Clock.schedule_once(lambda dt: self._snack(f"Не удалось скачать: {title}"))
+            log.error("Не удалось скачать '%s — %s'", artist, title)
 
     def _set_dl_status(self, key, icon_text, status_text=""):
         item = self._dl_rows.get(key)
